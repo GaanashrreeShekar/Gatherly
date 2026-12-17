@@ -18,10 +18,9 @@ pipeline {
         stage('Backend tests') {
             steps {
                 // Install into a workspace-local virtual environment, then run every backend test.
-                bat 'py -3 -m venv .venv'
-                bat '.venv\\Scripts\\python.exe -m pip install --upgrade pip'
+                bat '"C:\\Program Files\\Python313\\python.exe" -m venv .venv'
                 bat '.venv\\Scripts\\python.exe -m pip install -r backend\\requirements.txt'
-                bat '.venv\\Scripts\\python.exe -m pytest backend\\tests -q'
+                bat '.venv\\Scripts\\python.exe -m pytest backend'
             }
         }
 

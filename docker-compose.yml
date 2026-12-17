@@ -1,0 +1,62 @@
+services:
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-gatherly}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in the Docker env file}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the Docker env file}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the Docker env file}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - gatherly
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the Docker env file}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the Docker env file}
+      DB_USER: ${MYSQL_USER:?Set MYSQL_USER in the Docker env file}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the Docker env file}
+      DB_NAME: ${MYSQL_DATABASE:-gatherly}
+      DB_HOST: database
+      DB_PORT: "3306"
+      GATHERLY_AUTO_CREATE_TABLES: "true"
+    depends_on:
+      database:
+        condition: service_healthy
+    expose:
+      - "5000"
+    networks:
+      - gatherly
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+    networks:
+      - gatherly
+
+networks:
+  gatherly:
+    driver: bridge
+
+volumes:
+  mysql_data:

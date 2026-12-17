@@ -64,3 +64,17 @@ Import the API base URL (`http://127.0.0.1:5000`) into Postman and call `/api/he
 ## Configuration
 
 `.env.example` documents required local settings. Never commit `.env`; it is excluded by `.gitignore`.
+
+## Docker deployment
+
+Docker Compose runs MySQL, the Flask API, and the production React build. Copy `.env.docker.example` to `.env.docker`, replace all placeholder credentials/secrets with strong unique values, and run these commands from the repository root:
+
+```powershell
+Copy-Item .env.docker.example .env.docker
+docker compose --env-file .env.docker up --build -d
+docker compose --env-file .env.docker ps
+```
+
+Open `http://localhost:8080`. The frontend calls `/api` on its own origin; its Nginx container forwards those requests to Flask over the private Compose network. The backend connects to MySQL using hostname `database`. MySQL is not published to the host. Its data persists in the `mysql_data` Docker volume.
+
+Check startup logs with `docker compose --env-file .env.docker logs -f database backend frontend`. Stop containers while retaining database data with `docker compose --env-file .env.docker down`. Do not use `down -v` if you want to keep the database volume.

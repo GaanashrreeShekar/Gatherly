@@ -19,6 +19,7 @@ services:
       - gatherly
 
   backend:
+    image: gatherly-backend:${BUILD_NUMBER:-latest}
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -41,6 +42,7 @@ services:
       - gatherly
 
   frontend:
+    image: gatherly-frontend:${BUILD_NUMBER:-latest}
     build:
       context: ./frontend
       dockerfile: Dockerfile
